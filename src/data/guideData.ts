@@ -179,6 +179,6 @@ export const COMMUNITY_LINKS: CommunityLink[] = [
     name: 'BEARS.OS 오픈소스 GitHub',
     desc: '두산 팬 개발자·디자이너 환영! 맛집·밈·기능 PR 날리면 바로 반영해드림',
     badge: 'OPEN SOURCE PR',
-    url: 'https://github.com/',
+    url: 'https://github.com/AuroraPark/bears-os',
   },
 ];
