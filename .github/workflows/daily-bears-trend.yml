@@ -1,0 +1,30 @@
+name: Daily Doosan Bears Trend Bot
+
+on:
+  schedule:
+    # 매일 아침 08:30 KST (23:30 UTC) 자동 실행
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Daily Trend Agent
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/daily-trend-agent.mjs
+      - name: Commit updated daily-brief.json
+        run: |
+          git config user.name "bears-os-bot"
+          git config user.email "bot@bears-os.local"
+          git add public/daily-brief.json
+          git diff --staged --quiet || git commit -m "chore(bot): update daily Doosan Bears trend brief"
+          git push
