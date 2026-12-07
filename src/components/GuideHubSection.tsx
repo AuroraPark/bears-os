@@ -40,7 +40,7 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
     { id: 'ticket', icon: 'confirmation_number', label: '티켓·취소표' },
     { id: 'photo', icon: 'photo_camera', label: '인증샷·부모님·비' },
     { id: 'shop', icon: 'shopping_bag', label: '다이소·쿠팡템' },
-    { id: 'community', icon: 'groups', label: '모임·깃헙기여' },
+    { id: 'community', icon: 'code', label: '공식채널·깃헙' },
   ];
 
   return (

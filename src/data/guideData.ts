@@ -160,26 +160,19 @@ export const SHOPPING_ITEMS: { store: '다이소' | '쿠팡'; icon: string; name
 
 export const COMMUNITY_LINKS: CommunityLink[] = [
   {
-    icon: 'storefront',
-    name: '🥕 내가 운영하는 당근 두산 모임',
-    desc: '야알못·혼직관·먹산 파티원 상시 모집 중! 비시즌에도 야구 수다 & 번개 진행',
-    badge: 'HOST 직접 운영',
-    url: 'https://www.daangn.com/',
-    highlight: true,
-  },
-  {
-    icon: 'forum',
-    name: '네이버 대표 두산 베어스 팬카페',
-    desc: '티켓 양도, 직관 후기, 선수 소식이 가장 빠르게 올라오는 대형 커뮤니티',
-    badge: 'NAVER CAFE',
-    url: 'https://cafe.naver.com/',
-  },
-  {
     icon: 'smart_display',
     name: 'BEARS TV (두산 공식 유튜브)',
     desc: '선수들 덕아웃 비하인드, 출근길, 밈의 진원지! 입문자 필수 구독',
     badge: 'OFFICIAL YT',
     url: 'https://www.youtube.com/@bearstv1982',
+    highlight: true,
+  },
+  {
+    icon: 'public',
+    name: '두산 베어스 공식 홈페이지',
+    desc: '경기 일정, 베어스클럽 선예매, 단체관람 신청 및 구단 공식 공지 확인',
+    badge: 'OFFICIAL WEB',
+    url: 'https://www.doosanbears.com/',
   },
   {
     icon: 'code',
