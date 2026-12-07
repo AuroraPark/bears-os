@@ -6,6 +6,9 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const RSS_URL =
   'https://news.google.com/rss/search?q=%EB%91%90%EC%82%B0+%EB%B2%A0%EC%96%B4%EC%8A%A4&hl=ko&gl=KR&ceid=KR:ko';
@@ -80,7 +83,7 @@ async function run() {
     headlines: items.slice(0, 4),
   };
 
-  const outPath = path.resolve(process.cwd(), 'public/daily-brief.json');
+  const outPath = path.resolve(__dirname, '../public/daily-brief.json');
   await fs.writeFile(outPath, JSON.stringify(brief, null, 2) + '\n', 'utf8');
   console.log('Updated', outPath);
 
