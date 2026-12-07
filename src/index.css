@@ -2,25 +2,43 @@
 
 @layer base {
   :root {
-    --bears-navy: #131230;
-    --bears-red: #E61E2B;
-    --bears-cream: #F7F5F0;
-    --bears-paper: #FFFFFF;
-    --bears-border: #E5E1D8;
+    --ink: #202343;
+    --paper: #faf8f1;
+    --surface: #fffdf8;
+    --line: #d7d4c9;
+    --coral: #ffb2a8;
+    --lavender: #d9cafd;
+    --lavender-soft: #eee6fe;
+    --lavender-panel: #ded5f7;
+    --butter: #f7ec9a;
+    --mint: #c7e7d7;
+    --blush: #ffd7ce;
+    --red-accent: #e25955;
   }
 
   html {
-    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     scroll-behavior: smooth;
-    background-color: #F7F5F0;
-    color: #131230;
+    background-color: var(--paper);
+    color: var(--ink);
   }
 
   body {
     overflow-x: hidden;
-    background-color: #F7F5F0;
-    background-image: radial-gradient(rgba(19, 18, 48, 0.045) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-color: var(--paper);
+    color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  table th, table td {
+    vertical-align: middle;
   }
 }
 
@@ -32,26 +50,114 @@
   font-family: 'Space Grotesk', 'Pretendard Variable', sans-serif;
 }
 
+/* Iconic Diamond Logo Mark from jamsil-recordroom */
+.bears-diamond-mark {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #202343;
+  border-radius: 4px 50% 4px 4px;
+  transform: rotate(-45deg);
+  position: relative;
+  flex-shrink: 0;
+}
+.bears-diamond-mark::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 1px;
+  background: #e25955;
+}
+
+/* Hero Indigo Block with subtle dotted mask */
+.hero-indigo {
+  position: relative;
+  isolation: isolate;
+  background: #212442;
+  color: #faf8f1;
+  border-radius: 32px;
+  overflow: hidden;
+}
+.hero-indigo::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 46%;
+  background-image: radial-gradient(rgba(169, 146, 212, 0.34) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(80deg, transparent, #000 50%);
+}
+
+/* Tilted Lavender Ticket Stub */
+.ticket-stub {
+  background: #eee6fe;
+  color: #202343;
+  border-radius: 18px;
+  box-shadow: 7px 8px 0 #0f1322;
+  transform: rotate(2.5deg);
+  transition: transform 0.2s ease;
+}
+.ticket-stub:hover {
+  transform: rotate(0.5deg);
+}
+
+/* Soft Editorial Cards (Zero harsh borders) */
+.editorial-card {
+  background: #fffdf8;
+  border: 1px solid #d7d4c9;
+}
+
+.editorial-card-hover {
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.editorial-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: #6d5979;
+}
+
+.varsity-card {
+  background: #212442;
+  color: #faf8f1;
+}
+
+.pinstripe-bg {
+  background: #ded5f7;
+  border: none;
+}
+
+/* Pastel Route Cards */
+.route-lavender { background: #d9cafd; color: #202343; }
+.route-butter { background: #f7ec9a; color: #202343; }
+.route-mint { background: #c7e7d7; color: #202343; }
+.route-blush { background: #ffd7ce; color: #202343; }
+
+.pill-chip {
+  background: #fffdf8;
+  border: 1px solid #d7d4c9;
+  border-radius: 999px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.pill-chip:hover {
+  border-color: #6d5979;
+  transform: translateY(-1px);
+}
+
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
 }
-
 .animate-marquee {
   display: flex;
   width: max-content;
   animation: marquee 28s linear infinite;
 }
-
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
 @keyframes floatPop {
   0% { opacity: 1; transform: translateY(0) scale(0.88); }
-  100% { opacity: 0; transform: translateY(-60px) scale(1.18); }
+  100% { opacity: 0; transform: translateY(-58px) scale(1.16); }
 }
-
 .animate-float-pop {
   animation: floatPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -63,69 +169,11 @@
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
 }
-
 .animate-shake {
   animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
-/* Crisp Editorial Paper Card */
-.editorial-card {
-  background: #FFFFFF;
-  border: 1.5px solid #E4DFD5;
-  box-shadow: 0 2px 10px rgba(19, 18, 48, 0.04);
-}
-
-.editorial-card-hover {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.editorial-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: #131230;
-  box-shadow: 0 10px 24px -10px rgba(19, 18, 48, 0.16);
-}
-
-/* Varsity Navy Poster Card */
-.varsity-card {
-  background: #131230;
-  color: #F7F5F0;
-  border: 1.5px solid #131230;
-  box-shadow: 0 14px 32px -14px rgba(19, 18, 48, 0.35);
-}
-
-/* Subtle Baseball Pinstripe Pattern */
-.pinstripe-bg {
-  background-color: #FFFFFF;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(19, 18, 48, 0.035) 0px,
-    rgba(19, 18, 48, 0.035) 1px,
-    transparent 1px,
-    transparent 22px
-  );
-}
-
-.baseball-seam-bar {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    #E61E2B,
-    #E61E2B 6px,
-    transparent 6px,
-    transparent 14px
-  );
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #F7F5F0;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(19, 18, 48, 0.22);
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #131230;
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #faf8f1; }
+::-webkit-scrollbar-thumb { background: rgba(32, 35, 67, 0.2); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #202343; }
