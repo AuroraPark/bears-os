@@ -77,13 +77,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="lg:col-span-7 space-y-5">
           <p className="inline-flex items-center gap-2.5 text-sm font-bold text-[#FAF8F1]">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FFB2A8]" />
-            비시즌 신입 팬 모집 · 1982–2026
+            2026 스토브리그 · HUSTLEDOO.KR
           </p>
 
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-[#FAF8F1] leading-[1.1]">
-            야구 없는 날,
+            야구는 쉬어도,
             <br />
-            <span className="text-[#FFB2A8]">곰 한 명</span> 구함
+            <span className="text-[#FFB2A8]">두산 영업</span>은 못 참지
             <span className="text-[#FFB2A8]">.</span>
           </h1>
 
