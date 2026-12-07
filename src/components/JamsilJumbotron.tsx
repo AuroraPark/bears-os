@@ -104,7 +104,7 @@ export const JamsilJumbotron: React.FC<JamsilJumbotronProps> = ({
     ctx.fillRect(136, 535, 928, 72);
     ctx.fillStyle = '#E2E8F0';
     ctx.font = '700 26px Pretendard, sans-serif';
-    ctx.fillText(`FROM. ${sender || '잠실 10번 타자'}   |   BEARS-OS.VERCEL.APP`, 600, 580);
+    ctx.fillText(`FROM. ${sender || '잠실 10번 타자'}   |   HUSTLEDOO.KR`, 600, 580);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '700 22px "JetBrains Mono", monospace';
@@ -180,7 +180,7 @@ export const JamsilJumbotron: React.FC<JamsilJumbotronProps> = ({
 
           <div className="pt-4">
             <span className="inline-block rounded-lg bg-white/10 border border-white/15 px-3 py-1 font-mono-tech text-[11px] text-white/85">
-              FROM. {sender || '잠실 10번 타자'} · BEARS-OS.VERCEL.APP
+              FROM. {sender || '잠실 10번 타자'} · HUSTLEDOO.KR
             </span>
           </div>
         </div>

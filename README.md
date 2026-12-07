@@ -2,7 +2,7 @@
 
 야알못 입문자를 3분 만에 잠실 1루 먹산 특공대로 개조하는 **두산 베어스 오픈소스 팬 웹앱**입니다.
 
-- **라이브 데모**: https://bears-os.vercel.app
+- **라이브 데모**: https://hustledoo.kr (Vercel: https://bears-os.vercel.app)
 
 ## 주요 기능
 - **Three.js 3D 인터랙티브 야구공 & 1인칭 3D 랜덤 구속 타석 게임** (64~167km/h)

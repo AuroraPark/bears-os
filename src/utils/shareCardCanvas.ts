@@ -186,7 +186,7 @@ export function generateShareCardDataUrl(
   ctx.fillStyle = '#131230';
   ctx.font = '800 21px Pretendard, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('BEARS-OS.VERCEL.APP 🐻', width - 96, 1266);
+  ctx.fillText('HUSTLEDOO.KR 🐻', width - 96, 1266);
   ctx.textAlign = 'left';
 
   return canvas.toDataURL('image/png');
