@@ -197,7 +197,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     summary:
       '2026시즌 팀 평균자책점 1위(3.86)의 철벽 마운드로 가을야구(와일드카드) 복귀! 스토브리그에서 주장 양의지가 2년 55억 "종신 두산"을 선언했고, 이제 모든 팬의 시선은 2번째 FA(B등급)이자 2026 페어플레이상 수상자 "잠실 아이돌" 정수빈의 재계약에 쏠려 있다!',
     fanComment:
-      '양의지 형님 종신 두산 감사해요 ㅠㅠ 이제 수빈이만 도장 찍으면 완벽하다... 수빈아 어디 가지 마!! 두산 프런트 & 마케팅팀 지금 보고 계시죠?!',
+      '양의지 형님 종신 두산 감사해요 ㅠㅠ 이제 수빈이만 도장 찍으면 완벽하다... 수빈아 어디 가지 마!! 잠실 1루에서 계속 보고 싶다!!',
     mustKnowLevel: 5,
     keywords: ['정수빈재계약', '양의지종신두산', '김원형매직', '팀ERA1위', '조성환퓨처스컴백'],
     isHot: true,
@@ -533,8 +533,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 6,
-    tag: 'Q6 // 두산 마케팅팀과 협업한다면?',
-    question: '만약 두산 베어스 마케팅팀에서 나에게 연락이 왔다! 내가 제일 먼저 제안할 기획은?',
+    tag: 'Q6 // 2027 잠실 개막전 상상',
+    question: '2027 시즌 개막전 잠실야구장 이벤트로 딱 하나가 실제로 열린다면, 내가 제일 가고 싶은 건?',
     options: [
       {
         label: '"잠실 먹산 푸드 페스티벌 & 두산 팬 전용 성심당 셔틀버스!"',
@@ -543,7 +543,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       },
       {
         label: '"정수빈 종신 두산 기념 31시간 릴레이 응원 챌린지!"',
-        sub: '팬심 1000% 주접 마케팅',
+        sub: '팬심 1000% 진심 응원',
         scores: { subin_pray: 3, tenth_batter: 1, meoksan: 0, miracle_dopamine: 0, manggom_newbie: 0, ob_fossil: 0 },
       },
       {
@@ -574,7 +574,7 @@ export const PERSONAS: Record<PersonaId, PersonaResult> = {
     soulFood: '새마을시장 깻잎닭강정 + 잠실 생맥주',
     stats: { hustle: 78, meoksan: 99, joojeop: 88, dopamine: 82 },
     threadsCopy:
-      '나 두산 입덕 테스트 했는데 [성심당 털어먹는 먹산 특공대🍗] 나옴ㅋㅋㅋㅋ 야구장 가면 깻잎닭강정부터 챙기는 사람 나야 나... 두산 마케팅팀 제발 먹산 굿즈 내주세요 #두산베어스 #먹산 #BEARS_OS',
+      '나 두산 입덕 테스트 했는데 [성심당 털어먹는 먹산 특공대🍗] 나옴ㅋㅋㅋㅋ 야구장 가면 깻잎닭강정부터 챙기는 사람 나야 나... 내년 잠실 직관 같이 갈 파티원 구함 👉 hustledoo.kr #두산베어스 #먹산 #최강두산',
   },
   subin_pray: {
     id: 'subin_pray',
@@ -589,7 +589,7 @@ export const PERSONAS: Record<PersonaId, PersonaResult> = {
     soulFood: '응원하다 목 쉴 때 마시는 이온음료 & 치킨',
     stats: { hustle: 95, meoksan: 80, joojeop: 98, dopamine: 90 },
     threadsCopy:
-      '두산 고인물 테스트 결과: [정수빈 종신 두산 기도단장🙏] 떴다... 양의지 형님 종신 두산 감사하고 이제 수빈이만 남았다 진짜 어디 가지 마ㅠㅠ 두산 마케팅팀 보고 계시죠?! #두산베어스 #정수빈 #종신두산',
+      '두산 고인물 테스트 결과: [정수빈 종신 두산 기도단장🙏] 떴다... 양의지 형님 종신 두산 감사하고 이제 수빈이만 남았다 진짜 어디 가지 마ㅠㅠ 👉 hustledoo.kr #두산베어스 #정수빈 #종신두산',
   },
   miracle_dopamine: {
     id: 'miracle_dopamine',
@@ -614,7 +614,7 @@ export const PERSONAS: Record<PersonaId, PersonaResult> = {
     emoji: '🧸',
     accentColor: '#FF7AD9',
     description:
-      '망그러진 곰 콜라보에 홀려 들어왔다가 잠실 1루의 열기에 완벽히 감겨버린 차세대 두산 에이스! 인필드 플라이는 몰라도 "최강두산!" 떼창과 인스타 릴스 감각은 구단 마케팅팀급입니다.',
+      '망그러진 곰 콜라보에 홀려 들어왔다가 잠실 1루의 열기에 완벽히 감겨버린 차세대 두산 에이스! 인필드 플라이는 몰라도 "최강두산!" 떼창과 인스타 릴스 감각은 이미 고인물급입니다.',
     recommendedSeat: '1루 네이비석 (시야+사진+응원 밸런스 갑)',
     soulFood: '한 손 직관 치트키 잠실원샷',
     stats: { hustle: 84, meoksan: 89, joojeop: 95, dopamine: 88 },
@@ -649,7 +649,7 @@ export const PERSONAS: Record<PersonaId, PersonaResult> = {
     soulFood: '목 보호용 따뜻한 떡볶이 국물 & 생맥주',
     stats: { hustle: 98, meoksan: 86, joojeop: 97, dopamine: 94 },
     threadsCopy:
-      '내 두산 팬 유형은 [잠실 1루 목청 터지는 최강 10번 타자📣]!! 비시즌인데 벌써 승리를 위하여 떼창하고 싶어서 근질근질함... 두산 마케팅팀 이 사이트 좀 봐주세요!! #최강두산 #10번타자 #잠실야구장',
+      '내 두산 팬 유형은 [잠실 1루 목청 터지는 최강 10번 타자📣]!! 비시즌인데 벌써 승리를 위하여 떼창하고 싶어서 근질근질함... 너는 뭐 나오냐 👉 hustledoo.kr #최강두산 #10번타자 #잠실야구장',
   },
 };
 
