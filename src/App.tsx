@@ -281,7 +281,18 @@ export function App() {
         <div>
           <strong className="text-[#202343]">BEARS.OS</strong> · 두산 팬이 만든 비공식 비시즌 놀이터
         </div>
-        <div>최강두산 V7 기원 · 잠실 1루에서 만나요 🐻⚾️</div>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="https://daangn.com/kr/share/community/ref/invite-group/bdMLje6zX1V"
+            target="_blank"
+            rel="noreferrer"
+            className="font-extrabold text-[#202343] underline underline-offset-4 hover:text-[#E25955]"
+          >
+            🥕 당근 두산 모임 참여
+          </a>
+          <span>·</span>
+          <span>최강두산 V7 기원 🐻⚾️</span>
+        </div>
       </footer>
 
       {/* Mobile Bottom Dock */}

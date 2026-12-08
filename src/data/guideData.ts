@@ -161,10 +161,10 @@ export const SHOPPING_ITEMS: { store: '다이소' | '쿠팡'; icon: string; name
 export const COMMUNITY_LINKS: CommunityLink[] = [
   {
     icon: 'storefront',
-    name: '🥕 당근 두산 직관 모임 (운영진 공식 승인!)',
+    name: '🥕 당근 두산 직관 모임 (공식 초대)',
     desc: '야알못·혼직관·먹산 파티원 상시 모집 중! 비시즌에도 야구 수다 & 단관 함께해요',
     badge: '당근 모임 🥕',
-    url: 'https://www.daangn.com/',
+    url: 'https://daangn.com/kr/share/community/ref/invite-group/bdMLje6zX1V',
     highlight: true,
   },
   {
