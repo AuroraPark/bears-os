@@ -160,19 +160,26 @@ export const SHOPPING_ITEMS: { store: '다이소' | '쿠팡'; icon: string; name
 
 export const COMMUNITY_LINKS: CommunityLink[] = [
   {
+    icon: 'storefront',
+    name: '🥕 당근 두산 직관 모임 (운영진 공식 승인!)',
+    desc: '야알못·혼직관·먹산 파티원 상시 모집 중! 비시즌에도 야구 수다 & 단관 함께해요',
+    badge: '당근 모임 🥕',
+    url: 'https://www.daangn.com/',
+    highlight: true,
+  },
+  {
+    icon: 'stadium',
+    name: '🏟️ 잠실야구장 실제 좌석 배치도 (101~422)',
+    desc: '티켓팅 1초 전 블록 번호 검색, 그늘 시간대, 폴대 시야방해 주의보까지 한눈에!',
+    badge: 'SEATS.HUSTLEDOO.KR',
+    url: 'https://seats.hustledoo.kr/',
+  },
+  {
     icon: 'smart_display',
     name: 'BEARS TV (두산 공식 유튜브)',
     desc: '선수들 덕아웃 비하인드, 출근길, 밈의 진원지! 입문자 필수 구독',
     badge: 'OFFICIAL YT',
     url: 'https://www.youtube.com/@bearstv1982',
-    highlight: true,
-  },
-  {
-    icon: 'public',
-    name: '두산 베어스 공식 홈페이지',
-    desc: '경기 일정, 베어스클럽 선예매, 단체관람 신청 및 구단 공식 공지 확인',
-    badge: 'OFFICIAL WEB',
-    url: 'https://www.doosanbears.com/',
   },
   {
     icon: 'code',

@@ -218,6 +218,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {chip.label}
             </button>
           ))}
+          <a
+            href="https://seats.hustledoo.kr/"
+            target="_blank"
+            rel="noreferrer"
+            className="pill-chip inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#202343] bg-[#DED5F7]"
+          >
+            <span className="material-symbols-rounded text-[18px] text-[#202343]">stadium</span>
+            실제 잠실 좌석 지도 (101~422) ↗
+          </a>
         </div>
       </div>
 

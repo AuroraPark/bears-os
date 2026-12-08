@@ -40,7 +40,7 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
     { id: 'ticket', icon: 'confirmation_number', label: '티켓·취소표' },
     { id: 'photo', icon: 'photo_camera', label: '인증샷·부모님·비' },
     { id: 'shop', icon: 'shopping_bag', label: '다이소·쿠팡템' },
-    { id: 'community', icon: 'code', label: '공식채널·깃헙' },
+    { id: 'community', icon: 'groups', label: '당근모임·깃헙' },
   ];
 
   return (
@@ -89,9 +89,14 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
                 잠실야구장 자리 줄임말 & 추천표
               </h3>
             </div>
-            <span className="font-mono-tech text-[11px] font-bold text-[#131230]/50">
-              두산 홈 = 무조건 1루!
-            </span>
+            <a
+              href="https://seats.hustledoo.kr/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-[#202343] px-3.5 py-1.5 font-mono-tech text-[11px] font-extrabold text-[#FAF8F1] hover:bg-[#E25955] transition"
+            >
+              🏟️ 101~422 실제 좌석 지도 ↗
+            </a>
           </div>
 
           <div className="overflow-x-auto">
