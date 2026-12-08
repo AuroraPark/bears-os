@@ -10,6 +10,8 @@ import {
   fetchGlobalPrayCount,
   incrementGlobalPrayCount,
   isRealtimeConfigured,
+  readLocalPrayCount,
+  writeLocalPrayCount,
 } from './lib/realtimeCounter';
 import { playPraySound, playChantClapSound } from './utils/soundFx';
 
@@ -50,10 +52,7 @@ export function App() {
     const saved = localStorage.getItem('bears_os_xp');
     return saved ? Number(saved) : 10;
   });
-  const [prayCount, setPrayCount] = useState<number>(() => {
-    const saved = localStorage.getItem('bears_os_pray');
-    return saved ? Number(saved) : 31982;
-  });
+  const [prayCount, setPrayCount] = useState<number>(() => readLocalPrayCount());
   const [completedLore, setCompletedLore] = useState<string[]>(() => {
     const saved = localStorage.getItem('bears_os_lore');
     return saved ? JSON.parse(saved) : [];
@@ -84,7 +83,11 @@ export function App() {
   }, []);
 
   useEffect(() => { localStorage.setItem('bears_os_xp', String(xp)); }, [xp]);
-  useEffect(() => { localStorage.setItem('bears_os_pray', String(prayCount)); }, [prayCount]);
+  useEffect(() => {
+    if (!isRealtimeConfigured) {
+      writeLocalPrayCount(prayCount);
+    }
+  }, [prayCount]);
   useEffect(() => { localStorage.setItem('bears_os_lore', JSON.stringify(completedLore)); }, [completedLore]);
   useEffect(() => { localStorage.setItem('bears_os_eaten', JSON.stringify(eatenIds)); }, [eatenIds]);
 
@@ -99,7 +102,11 @@ export function App() {
 
   const handlePray = () => {
     playPraySound(soundOn);
-    setPrayCount((prev) => prev + 1);
+    setPrayCount((prev) => {
+      const next = prev + 1;
+      if (!isRealtimeConfigured) writeLocalPrayCount(next);
+      return next;
+    });
     gainXp(2);
     incrementGlobalPrayCount(1).then((synced) => {
       if (synced !== null) setPrayCount((prev) => Math.max(prev, synced));

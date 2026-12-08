@@ -36,8 +36,12 @@ export const DailyTrendBrief: React.FC = () => {
   const [brief, setBrief] = useState<DailyBriefData>(FALLBACK_BRIEF);
 
   useEffect(() => {
-    fetch('/daily-brief.json')
-      .then((r) => (r.ok ? r.json() : null))
+    const cacheBust = Math.floor(Date.now() / 60000);
+    const liveGithubUrl = `https://raw.githubusercontent.com/AuroraPark/bears-os/main/public/daily-brief.json?t=${cacheBust}`;
+
+    fetch(liveGithubUrl)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => fetch('/daily-brief.json').then((r) => (r.ok ? r.json() : null)))
       .then((data: DailyBriefData | null) => {
         if (data && data.headlines?.length) setBrief(data);
       })

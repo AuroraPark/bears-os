@@ -1,11 +1,28 @@
-// Realtime nationwide prayer counter client (Supabase REST + graceful local fallback)
+// Realtime nationwide prayer counter client (Supabase REST + honest local persistence)
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-const BASE_COUNT = 31982;
-const LOCAL_KEY = 'bears_os_pray';
+const LOCAL_KEY = 'bears_os_my_pray_v2';
 
 export const isRealtimeConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export function readLocalPrayCount(): number {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function writeLocalPrayCount(val: number): void {
+  try {
+    localStorage.setItem(LOCAL_KEY, String(val));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export async function fetchGlobalPrayCount(): Promise<number> {
   if (isRealtimeConfigured && SUPABASE_URL && SUPABASE_ANON_KEY) {
@@ -26,12 +43,10 @@ export async function fetchGlobalPrayCount(): Promise<number> {
         }
       }
     } catch {
-      // Fallback to local storage
+      // Fallback to local
     }
   }
-
-  const saved = localStorage.getItem(LOCAL_KEY);
-  return saved ? Math.max(BASE_COUNT, Number(saved)) : BASE_COUNT;
+  return readLocalPrayCount();
 }
 
 export async function incrementGlobalPrayCount(delta = 1): Promise<number | null> {

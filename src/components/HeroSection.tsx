@@ -56,10 +56,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [pops, setPops] = useState<FloatingPop[]>([]);
   const [chantIdx, setChantIdx] = useState(0);
   const [isChanting, setIsChanting] = useState(false);
+  const [prayBump, setPrayBump] = useState(false);
   const [show3DGame, setShow3DGame] = useState(false);
 
   const triggerPray = (e: React.MouseEvent<HTMLButtonElement>) => {
     onPray();
+    setPrayBump(true);
+    setTimeout(() => setPrayBump(false), 180);
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -241,11 +244,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">
             수빈아 어디 가지 마, 종신 두산 도장 찍자 🙏
           </h2>
-          <p className="text-xs sm:text-sm text-[#202343]/75 max-w-lg leading-relaxed">
-            {isRealtimeConfigured ? '전국 팬 누적' : '현재 내 기기 누적'}{' '}
-            <strong className="text-[#202343] font-mono-tech">{prayCount.toLocaleString()}회</strong>
-            {' '}· 아래 버튼으로 비시즌 떼창도 같이 눌러보세요!
-          </p>
+
+          {/* Big, unmistakable live counter readout */}
+          <div className="inline-flex items-baseline gap-3 rounded-2xl bg-[#FFFDF8] border-2 border-[#202343]/15 px-5 py-3 shadow-xs">
+            <span className="text-xs font-extrabold text-[#202343]/65">
+              {isRealtimeConfigured ? '전국 팬 누적' : '내 기도 누적'}
+            </span>
+            <span
+              className={`font-mono-tech text-3xl sm:text-4xl font-black text-[#E25955] tabular-nums transition-transform duration-150 ${
+                prayBump ? 'scale-125' : 'scale-100'
+              }`}
+            >
+              {prayCount.toLocaleString()}
+            </span>
+            <span className="text-sm font-black text-[#202343]">회</span>
+          </div>
 
           <div className="flex flex-wrap gap-3 pt-1">
             <button
