@@ -1,10 +1,9 @@
-// Realtime nationwide prayer counter client (Supabase REST + honest local persistence)
+// Realtime nationwide prayer counter client (Supabase JS + local fallback)
+import { supabase, isSupabaseReady } from './supabaseClient';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const LOCAL_KEY = 'bears_os_my_pray_v2';
 
-export const isRealtimeConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+export const isRealtimeConfigured = isSupabaseReady;
 
 export function readLocalPrayCount(): number {
   try {
@@ -25,45 +24,32 @@ export function writeLocalPrayCount(val: number): void {
 }
 
 export async function fetchGlobalPrayCount(): Promise<number> {
-  if (isRealtimeConfigured && SUPABASE_URL && SUPABASE_ANON_KEY) {
+  if (supabase) {
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/bears_counters?id=eq.subin_pray&select=count`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-        }
-      );
-      if (res.ok) {
-        const rows = (await res.json()) as { count: number }[];
-        if (rows[0]?.count !== undefined) {
-          return rows[0].count;
-        }
+      const { data, error } = await supabase
+        .from('bears_counters')
+        .select('count')
+        .eq('id', 'subin_pray')
+        .single();
+      if (!error && data && typeof data.count === 'number') {
+        return data.count;
       }
     } catch {
-      // Fallback to local
+      // Fallback
     }
   }
   return readLocalPrayCount();
 }
 
 export async function incrementGlobalPrayCount(delta = 1): Promise<number | null> {
-  if (isRealtimeConfigured && SUPABASE_URL && SUPABASE_ANON_KEY) {
+  if (supabase) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_bears_counter`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ counter_id: 'subin_pray', step: delta }),
+      const { data, error } = await supabase.rpc('increment_bears_counter', {
+        counter_id: 'subin_pray',
+        step: delta,
       });
-      if (res.ok) {
-        const nextCount = (await res.json()) as number;
-        return nextCount;
+      if (!error && typeof data === 'number') {
+        return data;
       }
     } catch {
       return null;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SEAT_ABBR_TABLE,
   TICKETING_TIPS,
@@ -7,6 +7,12 @@ import {
   SHOPPING_ITEMS,
   COMMUNITY_LINKS,
 } from '../data/guideData';
+import {
+  submitFanTip,
+  fetchApprovedFanTips,
+  isSupabaseReady,
+  FanSubmissionRow,
+} from '../lib/supabaseClient';
 
 interface GuideHubSectionProps {
   onGainXp: (amount: number) => void;
@@ -28,10 +34,36 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
   const [tipCategory, setTipCategory] = useState<'먹산 맛집' | '좌석 꿀팁' | '선수 밈'>('먹산 맛집');
   const [tipNick, setTipNick] = useState('');
   const [tipBody, setTipBody] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [approvedTips, setApprovedTips] = useState<FanSubmissionRow[]>([]);
 
-  const handleFanSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (cat === 'community' && isSupabaseReady) {
+      fetchApprovedFanTips().then(setApprovedTips);
+    }
+  }, [cat]);
+
+  const handleFanSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tipBody.trim()) return;
+    if (!tipBody.trim() || submitting) return;
+
+    if (isSupabaseReady) {
+      setSubmitting(true);
+      const ok = await submitFanTip({
+        category: tipCategory,
+        nickname: tipNick.trim() || '익명의 두린이',
+        title: tipBody.trim().slice(0, 40),
+        detail: tipBody.trim(),
+      });
+      setSubmitting(false);
+      if (ok) {
+        onGainXp(20);
+        onShowToast('✅ 제보가 DB에 바로 접수됐어요! 운영진 승인 후 사이트에 올라갑니다 (+20 XP)');
+        setTipBody('');
+        return;
+      }
+    }
+
     const title = encodeURIComponent(`[팬 제보 · ${tipCategory}] ${tipBody.slice(0, 28)}`);
     const body = encodeURIComponent(
       `### 제보자 닉네임\n${tipNick.trim() || '익명의 두린이'}\n\n### 카테고리\n${tipCategory}\n\n### 제보 내용\n${tipBody}\n`
@@ -42,7 +74,7 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
       'noopener,noreferrer'
     );
     onGainXp(20);
-    onShowToast('✍️ 팬 제보 창을 열었어요! 제출해주시면 검토 후 바로 반영됩니다 (+20 XP)');
+    onShowToast('✍️ 팬 제보 창을 열었어요! (+20 XP)');
     setTipBody('');
   };
 
@@ -397,10 +429,33 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
 
             <button
               type="submit"
-              className="rounded-full bg-[#202343] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#FAF8F1] hover:bg-[#E25955] transition cursor-pointer"
+              disabled={submitting}
+              className="rounded-full bg-[#202343] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#FAF8F1] hover:bg-[#E25955] transition cursor-pointer disabled:opacity-50"
             >
-              ✍️ 제보 보내기 (+20 XP)
+              {submitting ? '전송 중...' : '✍️ 제보 바로 보내기 (+20 XP)'}
             </button>
+
+            {approvedTips.length > 0 && (
+              <div className="pt-4 border-t border-[#D7D4C9] space-y-2">
+                <div className="text-xs font-mono-tech font-extrabold text-[#202343]/60">
+                  🎉 최근 승인된 팬 제보 ({approvedTips.length}건)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {approvedTips.map((t) => (
+                    <div
+                      key={t.id}
+                      className="rounded-2xl bg-[#FAF8F1] border border-[#D7D4C9] p-3 text-xs space-y-1"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-extrabold text-[#E25955]">{t.category}</span>
+                        <span className="text-[#202343]/55 font-bold">제보: {t.nickname}</span>
+                      </div>
+                      <p className="text-[#202343] font-semibold">{t.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </form>
         </div>
       )}

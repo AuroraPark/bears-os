@@ -13,6 +13,7 @@ import {
   readLocalPrayCount,
   writeLocalPrayCount,
 } from './lib/realtimeCounter';
+import { subscribeOnlineCount, isSupabaseReady } from './lib/supabaseClient';
 import { playPraySound, playChantClapSound } from './utils/soundFx';
 
 type TabId = 'home' | 'players' | 'lore' | 'rules' | 'test';
@@ -63,7 +64,13 @@ export function App() {
   });
   const [readRules, setReadRules] = useState<string[]>([]);
   const [soundOn, setSoundOn] = useState<boolean>(true);
+  const [onlineCount, setOnlineCount] = useState<number>(1);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isSupabaseReady) return;
+    return subscribeOnlineCount((count) => setOnlineCount(count));
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -187,8 +194,18 @@ export function App() {
             ))}
           </nav>
 
-          {/* Subtle Sound + Fan Level Pill */}
+          {/* Subtle Online Presence + Sound + Fan Level Pill */}
           <div className="flex items-center gap-2">
+            {isSupabaseReady && (
+              <div
+                title="지금 잠실 1루(hustledoo.kr)에 실시간 접속 중인 팬 수"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C7E7D7] bg-[#ECFDF5] px-2.5 py-1.5 text-[11px] font-extrabold text-[#065F46]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
+                <span>{onlineCount}명 접속</span>
+              </div>
+            )}
+
             <button
               onClick={() => {
                 setSoundOn((prev) => !prev);
