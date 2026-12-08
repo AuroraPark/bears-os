@@ -25,6 +25,26 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
 }) => {
   const [cat, setCat] = useState<'seats' | 'ticket' | 'photo' | 'shop' | 'community'>('seats');
   const [packed, setPacked] = useState<string[]>(['접이식 휴대용 방석 (2천원)']);
+  const [tipCategory, setTipCategory] = useState<'먹산 맛집' | '좌석 꿀팁' | '선수 밈'>('먹산 맛집');
+  const [tipNick, setTipNick] = useState('');
+  const [tipBody, setTipBody] = useState('');
+
+  const handleFanSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tipBody.trim()) return;
+    const title = encodeURIComponent(`[팬 제보 · ${tipCategory}] ${tipBody.slice(0, 28)}`);
+    const body = encodeURIComponent(
+      `### 제보자 닉네임\n${tipNick.trim() || '익명의 두린이'}\n\n### 카테고리\n${tipCategory}\n\n### 제보 내용\n${tipBody}\n`
+    );
+    window.open(
+      `https://github.com/AuroraPark/bears-os/issues/new?title=${title}&body=${body}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+    onGainXp(20);
+    onShowToast('✍️ 팬 제보 창을 열었어요! 제출해주시면 검토 후 바로 반영됩니다 (+20 XP)');
+    setTipBody('');
+  };
 
   const togglePack = (name: string) => {
     setPacked((prev) => {
@@ -323,25 +343,65 @@ export const GuideHubSection: React.FC<GuideHubSectionProps> = ({
             ))}
           </div>
 
-          {/* Open Source Contributor Banner */}
-          <div className="pinstripe-bg editorial-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Non-Developer Fan Tip Submission Form */}
+          <form
+            onSubmit={handleFanSubmit}
+            className="editorial-card rounded-3xl p-5 sm:p-6 space-y-4"
+          >
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono-tech font-extrabold text-[#E61E2B]">
-                <MIcon name="terminal" className="text-base" />
-                OPEN SOURCE FOR DOOSAN FANS
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono-tech font-extrabold text-[#E25955]">
+                <MIcon name="edit_note" className="text-base" />
+                FAN CONTRIBUTION // 개발 몰라도 제보 OK!
               </div>
-              <h4 className="text-lg font-black text-[#131230]">
-                두산 팬 개발자·디자이너님, 같이 이 사이트 키우실래요? 🐻💻
+              <h4 className="text-lg font-black text-[#202343]">
+                숨은 잠실 맛집 · 좌석 꿀팁 · 선수 밈 직접 제보하기 ✍️
               </h4>
-              <p className="text-xs text-[#131230]/70 leading-relaxed">
-                잠실 숨은 맛집 추가, 선수 밈 PR, 새로운 미니게임 제안 전부 환영합니다!{' '}
-                <code className="rounded bg-[#131230]/10 px-1.5 py-0.5 font-mono-tech text-[11px]">
-                  CONTRIBUTING.md
-                </code>{' '}
-                보고 편하게 PR 날려주세요.
+              <p className="text-xs text-[#202343]/65">
+                코드를 몰라도 괜찮아요! 제보해주시면 운영진 확인 후 제보자 닉네임과 함께 사이트에 반영해드립니다.
               </p>
             </div>
-          </div>
+
+            <div className="flex flex-wrap gap-2">
+              {(['먹산 맛집', '좌석 꿀팁', '선수 밈'] as const).map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  onClick={() => setTipCategory(c)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                    tipCategory === c
+                      ? 'bg-[#202343] text-white'
+                      : 'bg-[#FAF8F1] border border-[#D7D4C9] text-[#202343]'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input
+                type="text"
+                value={tipNick}
+                onChange={(e) => setTipNick(e.target.value)}
+                placeholder="닉네임 (예: 잠실먹산킹)"
+                className="rounded-xl border border-[#D7D4C9] bg-[#FAF8F1] px-3.5 py-2.5 text-sm font-medium text-[#202343] focus:border-[#202343] focus:bg-white focus:outline-none"
+              />
+              <input
+                type="text"
+                value={tipBody}
+                onChange={(e) => setTipBody(e.target.value)}
+                placeholder="예: 308블록 6열부터 여름 그늘 완벽합니다!"
+                className="sm:col-span-2 rounded-xl border border-[#D7D4C9] bg-[#FAF8F1] px-3.5 py-2.5 text-sm font-medium text-[#202343] focus:border-[#202343] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="rounded-full bg-[#202343] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#FAF8F1] hover:bg-[#E25955] transition cursor-pointer"
+            >
+              ✍️ 제보 보내기 (+20 XP)
+            </button>
+          </form>
         </div>
       )}
     </section>

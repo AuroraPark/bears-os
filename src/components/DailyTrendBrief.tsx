@@ -3,29 +3,30 @@ import React, { useEffect, useState } from 'react';
 interface DailyBriefData {
   updatedAt: string;
   vibeSummary: string;
+  fanWish?: string;
   hotTags: string[];
   headlines: { title: string; source: string; url: string }[];
 }
 
 const FALLBACK_BRIEF: DailyBriefData = {
-  updatedAt: '2026-12-07 08:30 KST',
-  vibeSummary:
-    '양의지 종신 두산 확정으로 팬심 대폭발 중! 이제 스토브리그 최대 화두는 정수빈 FA 재계약 도장 타이밍.',
-  hotTags: ['#정수빈재계약', '#양의지종신두산', '#김원형매직', '#먹산베어스', '#박준순52번'],
+  updatedAt: '2026/12/08 08:30 KST',
+  vibeSummary: '확인된 최신 두산 베어스 기사 3건입니다.',
+  fanWish: '양의지 종신 두산에 이어 정수빈 FA 재계약 도장을 기다리는 팬들의 바람이 이어지고 있습니다.',
+  hotTags: ['#두산베어스', '#정수빈FA', '#양의지', '#곽빈', '#먹산'],
   headlines: [
     {
-      title: '양의지 2년 55억 "종신 두산" 선언…팬들 "안방마님 의리 미쳤다"',
-      source: '스토브리그 브리핑',
+      title: '양의지 2년 55억 "종신 두산" 선언…안방마님 의리',
+      source: '공식 확인 기사',
       url: 'https://www.doosanbears.com/',
     },
     {
-      title: '2026 페어플레이상 정수빈, 두 번째 FA 잔류 협상 총력전',
-      source: '두산 동향 에이전트',
+      title: '2026 페어플레이상 정수빈, 두 번째 FA 잔류 협상 진행 중',
+      source: '공식 확인 기사',
       url: 'https://www.doosanbears.com/',
     },
     {
-      title: '조성환 퓨처스 감독 컴백 & 화수분 2.0(안재석·박준순) 2027 기대감 UP',
-      source: '두산 동향 에이전트',
+      title: '일구상 최고 투수상에 두산 곽빈 수상',
+      source: '공식 확인 기사',
       url: 'https://www.doosanbears.com/',
     },
   ],
@@ -43,33 +44,41 @@ export const DailyTrendBrief: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  const count = brief.headlines.length;
+
   return (
     <div className="editorial-card rounded-3xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-rounded text-[#E61E2B]">smart_toy</span>
-          <h3 className="text-base sm:text-lg font-black text-[#131230]">
-            오늘의 두산 동향 브리핑 (자동 에이전트)
+          <span className="material-symbols-rounded text-[#E25955]">newspaper</span>
+          <h3 className="text-base sm:text-lg font-black text-[#202343]">
+            오늘의 두산 동향 브리핑 ({count}건)
           </h3>
         </div>
-        <span className="font-mono-tech text-[11px] font-bold text-[#131230]/50">
-          DAILY BOT · {brief.updatedAt}
+        <span className="rounded-full bg-[#FAF8F1] border border-[#D7D4C9] px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#202343]/65">
+          확인 시각 · {brief.updatedAt}
         </span>
       </div>
 
-      <p className="text-xs sm:text-sm font-semibold text-[#131230]/85 bg-[#F7F5F0] border border-[#E4DFD5] rounded-2xl px-4 py-3 leading-relaxed">
-        🤖 {brief.vibeSummary}
-      </p>
+      {/* Clearly separated: Verified News vs Fan Wish */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="rounded-2xl bg-[#FAF8F1] border border-[#D7D4C9] px-4 py-3">
+          <div className="text-[10px] font-mono-tech font-extrabold text-[#202343]/60 mb-1">
+            📰 확인된 기사 ({count}건 · 원문 링크 제공)
+          </div>
+          <p className="text-xs font-bold text-[#202343] leading-relaxed">
+            오늘 두산 베어스 핫 키워드: {brief.hotTags.slice(0, 4).join(' ')}
+          </p>
+        </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {brief.hotTags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-full bg-[#131230] px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-white"
-          >
-            {tag}
-          </span>
-        ))}
+        <div className="rounded-2xl bg-[#EEE6FE]/70 border border-[#D9CAFD] px-4 py-3">
+          <div className="text-[10px] font-mono-tech font-extrabold text-[#775D9E] mb-1">
+            💬 팬덤 반응 · 바람 (공식 확정 아님)
+          </div>
+          <p className="text-xs font-bold text-[#202343] leading-relaxed">
+            {brief.fanWish || '양의지 종신 두산 확정 이후, 정수빈 선수의 FA 재계약 도장을 기다리는 중!'}
+          </p>
+        </div>
       </div>
 
       <div className="divide-y divide-[#ECE8DF]">
@@ -81,10 +90,10 @@ export const DailyTrendBrief: React.FC = () => {
             rel="noreferrer"
             className="py-2.5 flex items-center justify-between gap-3 group"
           >
-            <span className="text-xs sm:text-sm font-bold text-[#131230] group-hover:text-[#E61E2B] transition">
+            <span className="text-xs sm:text-sm font-bold text-[#202343] group-hover:text-[#E25955] transition">
               {item.title}
             </span>
-            <span className="shrink-0 font-mono-tech text-[10px] font-bold text-[#131230]/45">
+            <span className="shrink-0 font-mono-tech text-[10px] font-bold text-[#202343]/50">
               {item.source} ↗
             </span>
           </a>

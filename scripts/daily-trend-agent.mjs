@@ -76,11 +76,13 @@ async function run() {
     hour12: false,
   }).format(new Date());
 
+  const topHeadlines = items.slice(0, 4);
   const brief = {
     updatedAt: `${nowKst} KST`,
-    vibeSummary: `오늘 두산 베어스 핫 키워드는 ${hotTags.slice(0, 3).join(', ')}! 최신 기사 ${items.length}건을 자동 요약했습니다.`,
+    vibeSummary: `오늘 두산 베어스 핫 키워드는 ${hotTags.slice(0, 3).join(', ')}! 확인된 최신 기사 ${topHeadlines.length}건입니다.`,
+    fanWish: '팬덤 한줄 바람: 양의지 종신 두산에 이어 정수빈 FA 재계약 도장만 남았다! 🐻🙏',
     hotTags,
-    headlines: items.slice(0, 4),
+    headlines: topHeadlines,
   };
 
   const outPath = path.resolve(__dirname, '../public/daily-brief.json');

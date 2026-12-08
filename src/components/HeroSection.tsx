@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
-import { MiracleAtBatGame } from './MiracleAtBatGame';
+import React, { useState, Suspense, lazy } from 'react';
 import { JamsilJumbotron } from './JamsilJumbotron';
-import { ThreeBearsStage } from './ThreeBearsStage';
 import { DailyTrendBrief } from './DailyTrendBrief';
+import { isRealtimeConfigured } from '../lib/realtimeCounter';
+
+// Lazy-load heavy Three.js components so mobile first-paint is super fast!
+const ThreeBearsStage = lazy(() =>
+  import('./ThreeBearsStage').then((m) => ({ default: m.ThreeBearsStage }))
+);
+const MiracleAtBatGame = lazy(() =>
+  import('./MiracleAtBatGame').then((m) => ({ default: m.MiracleAtBatGame }))
+);
 
 interface HeroSectionProps {
   prayCount: number;
@@ -49,6 +56,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [pops, setPops] = useState<FloatingPop[]>([]);
   const [chantIdx, setChantIdx] = useState(0);
   const [isChanting, setIsChanting] = useState(false);
+  const [show3DGame, setShow3DGame] = useState(false);
 
   const triggerPray = (e: React.MouseEvent<HTMLButtonElement>) => {
     onPray();
@@ -70,10 +78,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     setTimeout(() => setIsChanting(false), 600);
   };
 
+  const scrollToJumbotron = () => {
+    document.getElementById('jumbotron-studio')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section className="space-y-10 pb-8">
-      {/* 1. Iconic Deep Indigo Hero + Tilted Lavender 3D Ticket Stub */}
-      <div className="hero-indigo p-7 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      {/* 1. Focused 1-Second Decision Hero */}
+      <div className="hero-indigo p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-5">
           <p className="inline-flex items-center gap-2.5 text-sm font-bold text-[#FAF8F1]">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FFB2A8]" />
@@ -88,29 +100,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           <p className="text-sm sm:text-base text-[#EDEBF3]/90 leading-relaxed max-w-lg">
-            야구장에 깻잎닭강정 먹으러 왔다가 응원가를 외워 버린 사람들.
-            3D 타석 게임부터 2026 선수 카드, 첫 직관 치트키까지 다 모아뒀어요.
+            잠실 전광판 한 장 만들어 친구한테 <strong>먹산 초대장</strong> 보내고,
+            실제 101~422 좌석 지도와 첫 직관 치트키까지 한 번에 끝내세요.
           </p>
 
+          {/* Single Clear Primary Action + Subtle Secondary */}
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <button
-              onClick={() => onJumpTab('test')}
-              className="inline-flex items-center gap-3 rounded-full bg-[#FFB2A8] px-6 py-3.5 text-sm sm:text-base font-extrabold text-[#202343] hover:bg-[#FFCCBA] active:scale-95 transition cursor-pointer"
+              onClick={scrollToJumbotron}
+              className="inline-flex items-center gap-2.5 rounded-full bg-[#FFB2A8] px-6 py-3.5 text-sm sm:text-base font-extrabold text-[#202343] hover:bg-[#FFCCBA] active:scale-95 transition cursor-pointer"
             >
-              내 두산 입단 티켓 뽑기 <span>↗</span>
+              🏟️ 전광판 만들고 먹산 초대장 보내기 ↓
             </button>
-            <button
-              onClick={() => onJumpTab('rules')}
-              className="text-sm font-bold text-[#FAF8F1] underline underline-offset-4 hover:text-[#FFB2A8] transition cursor-pointer"
+            <a
+              href="https://seats.hustledoo.kr/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-bold text-[#FAF8F1] underline underline-offset-4 hover:text-[#FFB2A8] transition"
             >
-              야구가 처음이라면
-            </button>
+              실제 잠실 좌석 101~422 ↗
+            </a>
           </div>
         </div>
 
-        {/* Right: Tilted Lavender Ticket Stub holding the real Three.js 3D Baseball! */}
+        {/* Right: Lazy-loaded 3D Ticket Stub */}
         <div className="lg:col-span-5 flex justify-center">
-          <div className="ticket-stub w-full max-w-[360px] px-4 py-3 relative">
+          <div className="ticket-stub w-full max-w-[350px] px-4 py-3 relative">
             <div className="flex items-center justify-between font-mono-tech text-xs font-bold pb-2 text-[#202343]">
               <span>
                 JAMSIL <b className="text-[#863E63]">•</b> OFF-SEASON
@@ -118,14 +133,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span>ADMIT ONE</span>
             </div>
 
-            <div className="relative rounded-xl bg-[#FAF8F1] border border-[#202343]/10 px-2 pt-2 pb-2">
+            <div className="relative rounded-xl bg-[#FAF8F1] border border-[#202343]/10 px-2 pt-2 pb-2 min-h-[270px] flex items-center justify-center">
               <div className="pointer-events-none absolute right-2 top-2 z-20 w-14 h-14 rounded-full bg-[#F3F598] border-2 border-dashed border-[#44432C] -rotate-12 flex items-center justify-center text-center text-[11px] font-black leading-tight text-[#202343]">
                 3D 공<br />클릭!
               </div>
-              <ThreeBearsStage
-                soundOn={soundOn}
-                onPitchSpin={() => onGainXp(3)}
-              />
+              <Suspense
+                fallback={
+                  <div className="text-xs font-mono-tech font-bold text-[#202343]/50">
+                    3D 야구공 로딩 중... ⚾️
+                  </div>
+                }
+              >
+                <ThreeBearsStage soundOn={soundOn} onPitchSpin={() => onGainXp(3)} />
+              </Suspense>
             </div>
 
             <div className="mt-3 pt-2.5 border-t-2 border-dashed border-[#ADA4BE] flex items-center justify-between">
@@ -147,10 +167,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* 2. 4 Pastel Route Cards (Exact jamsil-recordroom pastel energy!) */}
+      {/* 2. PRIMARY VIRAL FUNNEL: 전광판 한 장 → 공유 → 먹산 초대장 */}
+      <JamsilJumbotron
+        onGainXp={onGainXp}
+        onShowToast={onShowToast}
+        onJumpTest={() => onJumpTab('test')}
+      />
+
+      {/* 3. 4 Pastel Route Cards (Clear Navigation Hierarchy) */}
       <div className="space-y-4">
-        <h2 className="text-2xl sm:text-4xl font-black text-[#202343]">뭐부터 해 볼까?</h2>
+        <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">더 놀아 볼까?</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            onClick={() => onJumpTab('rules')}
+            className="route-butter rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
+          >
+            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
+            <span className="material-symbols-rounded text-[30px] mb-5 block">confirmation_number</span>
+            <h3 className="text-lg sm:text-xl font-black">첫 직관 치트키</h3>
+            <p className="text-xs sm:text-sm mt-1.5 opacity-80">자리·취소표·다이소템·당근모임</p>
+          </button>
+
           <button
             onClick={() => onJumpTab('players')}
             className="route-lavender rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
@@ -159,16 +196,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="material-symbols-rounded text-[30px] mb-5 block">style</span>
             <h3 className="text-lg sm:text-xl font-black">선수 3D 카드</h3>
             <p className="text-xs sm:text-sm mt-1.5 opacity-80">2026 로스터 가챠 & 배틀</p>
-          </button>
-
-          <button
-            onClick={() => onJumpTab('rules')}
-            className="route-butter rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
-          >
-            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
-            <span className="material-symbols-rounded text-[30px] mb-5 block">confirmation_number</span>
-            <h3 className="text-lg sm:text-xl font-black">첫 직관 치트키</h3>
-            <p className="text-xs sm:text-sm mt-1.5 opacity-80">자리 줄임말·취소표·다이소템</p>
           </button>
 
           <button
@@ -193,61 +220,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* 3. "나 지금 이게 급해" Quick Call Chips */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-4">
-          <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">나 지금 이게 급해</h2>
-          <p className="text-sm text-[#202343]/65 mt-1">고인물 직관 선배 호출 버튼</p>
-        </div>
-        <div className="lg:col-span-8 flex flex-wrap gap-2">
-          {[
-            { icon: 'event_seat', label: '오석·네석·블석이 뭐야?', tab: 'rules' as const },
-            { icon: 'alarm_on', label: '새벽 2시 취소표 꿀팁', tab: 'rules' as const },
-            { icon: 'family_restroom', label: '부모님 모시고 가요', tab: 'rules' as const },
-            { icon: 'umbrella', label: '비 온대요 ☔', tab: 'rules' as const },
-            { icon: 'photo_camera', label: '잠실 인증샷 구도', tab: 'rules' as const },
-            { icon: 'lunch_dining', label: '먹산이 뭐예요?', tab: 'rules' as const },
-            { icon: 'swords', label: '정수빈 vs 양의지 배틀', tab: 'players' as const },
-          ].map((chip) => (
-            <button
-              key={chip.label}
-              onClick={() => onJumpTab(chip.tab)}
-              className="pill-chip inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#202343] cursor-pointer"
-            >
-              <span className="material-symbols-rounded text-[18px] text-[#E25955]">{chip.icon}</span>
-              {chip.label}
-            </button>
-          ))}
-          <a
-            href="https://seats.hustledoo.kr/"
-            target="_blank"
-            rel="noreferrer"
-            className="pill-chip inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#202343] bg-[#DED5F7]"
-          >
-            <span className="material-symbols-rounded text-[18px] text-[#202343]">stadium</span>
-            실제 잠실 좌석 지도 (101~422) ↗
-          </a>
-        </div>
-      </div>
+      {/* 4. Transparent Daily Trend Brief (Facts vs Fan Wish separated) */}
+      <DailyTrendBrief />
 
-      {/* 4. Soft Lavender Panel: 수빈아 남아줘 기도단 + 떼창 */}
+      {/* 5. Transparent Prayer Counter + Virtual Chant */}
       <div className="rounded-[26px] bg-[#DED5F7] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-7 space-y-3">
-          <p className="inline-flex items-center gap-2 text-xs font-extrabold text-[#202343]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#775D9E]" />
-            2026 스토브리그 초긴급 · NO.31 FA B등급
-          </p>
-          <h2 className="text-2xl sm:text-4xl font-black text-[#202343]">
-            수빈아 어디 가지 마,
-            <br />
-            종신 두산 도장 찍자 🙏
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#202343]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#775D9E]" />
+              팬덤 응원 코너 · NO.31 정수빈 FA
+            </span>
+            <span className="rounded-full bg-[#FFFDF8] px-2.5 py-0.5 font-mono-tech text-[10px] font-extrabold text-[#202343]/70">
+              {isRealtimeConfigured
+                ? '🟢 전국 실시간 DB 집계'
+                : '📱 내 브라우저 누적 기록'}
+            </span>
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">
+            수빈아 어디 가지 마, 종신 두산 도장 찍자 🙏
           </h2>
           <p className="text-xs sm:text-sm text-[#202343]/75 max-w-lg leading-relaxed">
-            양의지 형님 2년 55억 종신 두산 확정! 이제 2026 페어플레이상 수상자 정수빈만 남았다.
-            누적 기도 <strong className="text-[#202343] font-mono-tech">{prayCount.toLocaleString()}회</strong> 돌파 중!
+            {isRealtimeConfigured ? '전국 팬 누적' : '현재 내 기기 누적'}{' '}
+            <strong className="text-[#202343] font-mono-tech">{prayCount.toLocaleString()}회</strong>
+            {' '}· 아래 버튼으로 비시즌 떼창도 같이 눌러보세요!
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap gap-3 pt-1">
             <button
               onClick={triggerPray}
               className="relative overflow-visible rounded-full bg-[#202343] px-6 py-3.5 text-sm font-extrabold text-[#FAF8F1] hover:bg-[#323766] active:scale-95 transition cursor-pointer select-none"
@@ -297,30 +297,44 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* 5. Real Three.js 3D Random-Speed Useless Baseball Game */}
+      {/* 6. On-demand 3D Batting Game (Zero initial mobile clutter!) */}
       <div className="space-y-3">
-        <div className="flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">
-              쓸모없는데 중독되는 3D 타석 게임 🏏
-            </h2>
-            <p className="text-xs sm:text-sm text-[#202343]/65 mt-1">
-              64km/h 유희관급 아리랑볼 뒤에 165km/h 광속구가 날아옵니다
-            </p>
+        {!show3DGame ? (
+          <div className="editorial-card rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="font-mono-tech text-[11px] font-extrabold text-[#E25955]">
+                BONUS MINI GAME // THREE.JS 3D
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-[#202343] mt-0.5">
+                쓸모없는데 중독되는 3D 랜덤 구속 타석 게임 🏏
+              </h2>
+              <p className="text-xs text-[#202343]/65 mt-1">
+                64km/h 유희관급 아리랑볼 뒤에 165km/h 광속구가 날아옵니다. 모바일 데이터 아끼려고 누를 때만 켜지게 해뒀어요!
+              </p>
+            </div>
+            <button
+              onClick={() => setShow3DGame(true)}
+              className="shrink-0 rounded-full bg-[#202343] px-6 py-3.5 text-sm font-extrabold text-[#FAF8F1] hover:bg-[#E25955] active:scale-95 transition cursor-pointer"
+            >
+              🏏 3D 타석 입장하기
+            </button>
           </div>
-        </div>
-        <MiracleAtBatGame
-          soundOn={soundOn}
-          onGainXp={onGainXp}
-          onShowToast={onShowToast}
-        />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="editorial-card rounded-3xl p-10 text-center text-sm font-bold text-[#202343]/60">
+                3D 잠실 구장 불러오는 중... ⚾️
+              </div>
+            }
+          >
+            <MiracleAtBatGame
+              soundOn={soundOn}
+              onGainXp={onGainXp}
+              onShowToast={onShowToast}
+            />
+          </Suspense>
+        )}
       </div>
-
-      {/* 6. Jamsil LED Jumbotron Meme Maker */}
-      <JamsilJumbotron onGainXp={onGainXp} onShowToast={onShowToast} />
-
-      {/* 7. Daily Automated Trend Brief */}
-      <DailyTrendBrief />
     </section>
   );
 };
