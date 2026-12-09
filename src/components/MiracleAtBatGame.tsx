@@ -2,6 +2,17 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import * as THREE from 'three';
 import { Flame, RotateCcw, Trophy } from 'lucide-react';
 import { playPraySound, playChantClapSound } from '../utils/soundFx';
+import { supabase, isSupabaseReady } from '../lib/supabaseClient';
+
+interface RankingRow {
+  id: string;
+  nickname: string;
+  best_distance: number;
+  best_streak: number;
+  created_at: string;
+}
+
+const LOCAL_RANK_KEY = 'bears_batting_rankings_v1';
 
 interface MiracleAtBatGameProps {
   soundOn: boolean;
@@ -137,6 +148,75 @@ export const MiracleAtBatGame: React.FC<MiracleAtBatGameProps> = ({
     const saved = localStorage.getItem('bears_best_hr');
     return saved ? Number(saved) : 0;
   });
+  const [rankings, setRankings] = useState<RankingRow[]>([]);
+  const [rankNick, setRankNick] = useState('');
+  const [submittingRank, setSubmittingRank] = useState(false);
+
+  const loadRankings = useCallback(async () => {
+    const client = supabase;
+    if (client && isSupabaseReady) {
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await client
+        .from('batting_rankings')
+        .select('id, nickname, best_distance, best_streak, created_at')
+        .gte('created_at', weekAgo)
+        .order('best_distance', { ascending: false })
+        .limit(5);
+      if (!error && data) {
+        setRankings(data as RankingRow[]);
+        return;
+      }
+    }
+    try {
+      const raw = localStorage.getItem(LOCAL_RANK_KEY);
+      if (raw) setRankings(JSON.parse(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRankings();
+  }, [loadRankings]);
+
+  const handleSubmitRank = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const nick = rankNick.trim();
+    if (!nick || bestDistance < 90) return;
+    setSubmittingRank(true);
+    try {
+      const client = supabase;
+      if (client && isSupabaseReady) {
+        const { error } = await client.from('batting_rankings').insert([
+          { nickname: nick.slice(0, 20), best_distance: bestDistance, best_streak: streak },
+        ]);
+        if (error) throw error;
+      } else {
+        const next: RankingRow[] = [
+          ...rankings,
+          {
+            id: `local-${Date.now()}`,
+            nickname: nick.slice(0, 20),
+            best_distance: bestDistance,
+            best_streak: streak,
+            created_at: new Date().toISOString(),
+          },
+        ]
+          .sort((a, b) => b.best_distance - a.best_distance)
+          .slice(0, 5);
+        localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(next));
+        setRankings(next);
+      }
+      setRankNick('');
+      onGainXp(20);
+      onShowToast(`🏆 주간 홈런 랭킹 등록 완료! (${bestDistance}m)`);
+      await loadRankings();
+    } catch {
+      onShowToast('⚠️ 랭킹 등록 실패 (batting_rankings SQL 실행 확인)');
+    } finally {
+      setSubmittingRank(false);
+    }
+  };
   const [shaking, setShaking] = useState(false);
 
   // Mutable simulation state read inside Three.js RAF loop
@@ -564,12 +644,62 @@ export const MiracleAtBatGame: React.FC<MiracleAtBatGameProps> = ({
         )}
       </div>
 
-      {bestDistance >= 120 && (
-        <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-mono-tech font-bold text-[#E61E2B]">
-          <Trophy className="w-3.5 h-3.5" />
-          3D 잠실 담장 넘긴 미라클 타자! (최고 비거리 {bestDistance}m)
-        </div>
+      {bestDistance >= 100 && (
+        <form
+          onSubmit={handleSubmitRank}
+          className="mt-4 rounded-2xl bg-[#FAF8F1] border border-[#D7D4C9] p-3.5 flex flex-col sm:flex-row sm:items-center gap-2"
+        >
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#E61E2B] shrink-0">
+            <Trophy className="w-4 h-4" />
+            <span>최고 {bestDistance}m 기록 등록!</span>
+          </div>
+          <input
+            type="text"
+            maxLength={16}
+            value={rankNick}
+            onChange={(e) => setRankNick(e.target.value)}
+            placeholder="랭킹에 올릴 닉네임"
+            className="flex-1 rounded-xl border border-[#D7D4C9] bg-white px-3 py-2 text-xs font-bold text-[#131230] focus:border-[#131230] focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={submittingRank || !rankNick.trim()}
+            className="rounded-xl bg-[#131230] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#E61E2B] transition cursor-pointer disabled:opacity-45 whitespace-nowrap"
+          >
+            {submittingRank ? '등록 중...' : '주간 랭킹 올리기'}
+          </button>
+        </form>
       )}
+
+      {/* Weekly Top 5 Home Run Leaderboard */}
+      <div className="mt-4 rounded-2xl bg-[#FAF8F1] border border-[#D7D4C9] p-4 space-y-2.5">
+        <div className="flex items-center justify-between text-xs font-extrabold text-[#131230]">
+          <span>🏆 이번 주 3D 잠실 홈런왕 TOP 5</span>
+          <span className="font-mono-tech text-[10px] text-[#131230]/55">최근 7일 최고 비거리</span>
+        </div>
+        {rankings.length === 0 ? (
+          <p className="text-[11px] font-semibold text-[#131230]/55">
+            아직 이번 주 기록이 없어요! 100m 이상 홈런을 치고 1호 홈런왕에 이름을 올려보세요 ⚾
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            {rankings.map((r, idx) => (
+              <div
+                key={r.id}
+                className="flex items-center justify-between rounded-xl bg-white border border-[#D7D4C9]/70 px-3 py-2 text-xs"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono-tech font-black text-[#E61E2B]">#{idx + 1}</span>
+                  <span className="font-extrabold text-[#131230] truncate">{r.nickname}</span>
+                </div>
+                <span className="font-mono-tech font-black text-[#131230] shrink-0">
+                  {r.best_distance}m
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

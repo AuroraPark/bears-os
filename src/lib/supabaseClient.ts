@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { sharedHustledooStorage } from './sharedCookieStorage';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -6,7 +7,15 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | und
 export const isSupabaseReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export const supabase: SupabaseClient | null = isSupabaseReady
-  ? createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!)
+  ? createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      auth: {
+        storage: sharedHustledooStorage,
+        storageKey: 'hustledoo-auth-v1',
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
   : null;
 
 export interface FanSubmissionRow {
@@ -64,6 +73,24 @@ export async function submitFanTip(payload: {
     },
   ]);
   return !error;
+}
+
+export async function loginWithKakaoOnHub(): Promise<void> {
+  if (!supabase) throw new Error('서버 연결이 설정되지 않았습니다.');
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'kakao',
+    options: {
+      scopes: 'profile_nickname',
+      redirectTo: `${window.location.origin}/?tab=dugout`,
+    },
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function logoutFromHub(): Promise<void> {
+  sharedHustledooStorage.removeItem('jamsil_one_seat_session_v1');
+  if (!supabase) return;
+  await supabase.auth.signOut().catch(() => {});
 }
 
 export async function fetchApprovedFanTips(): Promise<FanSubmissionRow[]> {

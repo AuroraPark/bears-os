@@ -1,7 +1,11 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { JamsilJumbotron } from './JamsilJumbotron';
 import { DailyTrendBrief } from './DailyTrendBrief';
+import { DailyDoosanQuiz } from './DailyDoosanQuiz';
 import { isRealtimeConfigured } from '../lib/realtimeCounter';
+import { supabase } from '../lib/supabaseClient';
+
+const TOTAL_JAMSIL_SEATS = 23750;
 
 // Lazy-load heavy Three.js components so mobile first-paint is super fast!
 const ThreeBearsStage = lazy(() =>
@@ -18,7 +22,7 @@ interface HeroSectionProps {
   onCheer: () => void;
   onGainXp: (amount: number) => void;
   onShowToast: (msg: string) => void;
-  onJumpTab: (tab: 'players' | 'lore' | 'rules' | 'test') => void;
+  onJumpTab: (tab: 'dugout' | 'players' | 'lore' | 'rules' | 'test') => void;
 }
 
 interface FloatingPop {
@@ -58,6 +62,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [isChanting, setIsChanting] = useState(false);
   const [prayBump, setPrayBump] = useState(false);
   const [show3DGame, setShow3DGame] = useState(false);
+  const [claimedChairs, setClaimedChairs] = useState<number>(0);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    client
+      .from('seat_claims')
+      .select('*', { count: 'exact', head: true })
+      .then(({ count }) => {
+        if (typeof count === 'number') setClaimedChairs(count);
+      });
+  }, []);
 
   const triggerPray = (e: React.MouseEvent<HTMLButtonElement>) => {
     onPray();
@@ -87,9 +103,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section className="space-y-10 pb-8">
-      {/* 1. Focused 1-Second Decision Hero */}
-      <div className="hero-indigo p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-7 space-y-5">
+      {/* 1. Focused 1-Second Decision Hero (Fold/Duo/Wide hinge-aware 2-pane) */}
+      <div className="hero-indigo p-5 sm:p-10 lg:p-12 fold-two-pane">
+        <div className="space-y-4 sm:space-y-5 min-w-0">
           <p className="inline-flex items-center gap-2.5 text-sm font-bold text-[#FAF8F1]">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FFB2A8]" />
             2026 스토브리그 · HUSTLEDOO.KR
@@ -107,27 +123,31 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             실제 101~422 좌석 지도와 첫 직관 치트키까지 한 번에 끝내세요.
           </p>
 
-          {/* Single Clear Primary Action + Subtle Secondary */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <button
-              onClick={scrollToJumbotron}
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#FFB2A8] px-6 py-3.5 text-sm sm:text-base font-extrabold text-[#202343] hover:bg-[#FFCCBA] active:scale-95 transition cursor-pointer"
-            >
-              🏟️ 전광판 만들고 먹산 초대장 보내기 ↓
-            </button>
+          {/* Primary Actions: Chair Event + Jumbotron */}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <a
               href="https://seats.hustledoo.kr/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm font-bold text-[#FAF8F1] underline underline-offset-4 hover:text-[#FFB2A8] transition"
+              className="inline-flex items-center gap-2 rounded-full bg-[#F7EC9A] px-6 py-3.5 text-sm sm:text-base font-black text-[#202343] hover:bg-[#FFB2A8] active:scale-95 transition shadow-md"
             >
-              실제 잠실 좌석 101~422 ↗
+              🪑 잠실 의자 뜯어가기 ({(TOTAL_JAMSIL_SEATS - claimedChairs).toLocaleString()}석 남음) →
             </a>
+            <button
+              onClick={() => onJumpTab('dugout')}
+              className="inline-flex items-center gap-2 rounded-full bg-[#FFB2A8] px-5 py-3.5 text-sm font-black text-[#202343] hover:bg-[#FFCCBA] active:scale-95 transition cursor-pointer"
+            >
+              🐻 3D 곰돌이 덕아웃 →
+            </button>
+            <button
+              onClick={scrollToJumbotron}
+              className="inline-flex items-center gap-2 rounded-full bg-white/12 border border-white/25 px-5 py-3.5 text-sm font-extrabold text-[#FAF8F1] hover:bg-white/20 active:scale-95 transition cursor-pointer"
+            >
+              🏟️ 먹산 초대장 ↓
+            </button>
           </div>
         </div>
 
         {/* Right: Lazy-loaded 3D Ticket Stub */}
-        <div className="lg:col-span-5 flex justify-center">
+        <div className="flex justify-center min-w-0">
           <div className="ticket-stub w-full max-w-[350px] px-4 py-3 relative">
             <div className="flex items-center justify-between font-mono-tech text-xs font-bold pb-2 text-[#202343]">
               <span>
@@ -170,69 +190,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* 2. PRIMARY VIRAL FUNNEL: 전광판 한 장 → 공유 → 먹산 초대장 */}
-      <JamsilJumbotron
-        onGainXp={onGainXp}
-        onShowToast={onShowToast}
-        onJumpTest={() => onJumpTab('test')}
-      />
-
-      {/* 3. 4 Pastel Route Cards (Clear Navigation Hierarchy) */}
-      <div className="space-y-4">
-        <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">더 놀아 볼까?</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <button
-            onClick={() => onJumpTab('rules')}
-            className="route-butter rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
-          >
-            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
-            <span className="material-symbols-rounded text-[30px] mb-5 block">confirmation_number</span>
-            <h3 className="text-lg sm:text-xl font-black">첫 직관 치트키</h3>
-            <p className="text-xs sm:text-sm mt-1.5 opacity-80">자리·취소표·다이소템·당근모임</p>
-          </button>
-
-          <button
-            onClick={() => onJumpTab('players')}
-            className="route-lavender rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
-          >
-            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
-            <span className="material-symbols-rounded text-[30px] mb-5 block">style</span>
-            <h3 className="text-lg sm:text-xl font-black">선수 3D 카드</h3>
-            <p className="text-xs sm:text-sm mt-1.5 opacity-80">2026 로스터 가챠 & 배틀</p>
-          </button>
-
-          <button
-            onClick={() => onJumpTab('lore')}
-            className="route-mint rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
-          >
-            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
-            <span className="material-symbols-rounded text-[30px] mb-5 block">menu_book</span>
-            <h3 className="text-lg sm:text-xl font-black">곰들의 족보</h3>
-            <p className="text-xs sm:text-sm mt-1.5 opacity-80">1982 OB부터 2026 스토브리그</p>
-          </button>
-
-          <button
-            onClick={() => onJumpTab('test')}
-            className="route-blush rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
-          >
-            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
-            <span className="material-symbols-rounded text-[30px] mb-5 block">auto_awesome</span>
-            <h3 className="text-lg sm:text-xl font-black">내 팬 보직은?</h3>
-            <p className="text-xs sm:text-sm mt-1.5 opacity-80">4:5 입단 티켓 PNG 발급</p>
-          </button>
-        </div>
-      </div>
-
-      {/* 4. Transparent Daily Trend Brief (Facts vs Fan Wish separated) */}
-      <DailyTrendBrief />
-
-      {/* 5. Transparent Prayer Counter + Virtual Chant */}
-      <div className="rounded-[26px] bg-[#DED5F7] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-7 space-y-3">
+      {/* 2. HOT ISSUE SECTION: NO.31 정수빈 종신 두산 실시간 기도 카운터 (Fold/Duo 2-pane) */}
+      <div className="rounded-[26px] bg-[#DED5F7] p-5 sm:p-8 fold-two-pane">
+        <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#202343]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#775D9E]" />
-              팬덤 응원 코너 · NO.31 정수빈 FA
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E25955] animate-pulse" />
+              🔥 지금 제일 핫한 코너 · NO.31 정수빈 FA
             </span>
             <span className="rounded-full bg-[#FFFDF8] px-2.5 py-0.5 font-mono-tech text-[10px] font-extrabold text-[#202343]/70">
               {isRealtimeConfigured
@@ -286,7 +250,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-[#FFFDF8]/85 p-5 border border-[#202343]/10 space-y-2">
+        <div className="rounded-2xl bg-[#FFFDF8]/85 p-4 sm:p-5 border border-[#202343]/10 space-y-2 min-w-0">
           <div className="flex items-center justify-between text-xs font-bold text-[#202343]/65">
             <span>비시즌 떼창 리듬</span>
             <span className="font-mono-tech">{isChanting ? 'LIVE CLAP!' : 'READY'}</span>
@@ -309,6 +273,65 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
         </div>
       </div>
+
+      {/* 3. PRIMARY VIRAL FUNNEL: 전광판 한 장 → 공유 → 먹산 초대장 */}
+      <JamsilJumbotron
+        onGainXp={onGainXp}
+        onShowToast={onShowToast}
+        onJumpTest={() => onJumpTab('test')}
+      />
+
+      {/* 3. 4 Pastel Route Cards (Clear Navigation Hierarchy) */}
+      <div className="space-y-4">
+        <h2 className="text-2xl sm:text-3xl font-black text-[#202343]">더 놀아 볼까?</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            onClick={() => onJumpTab('rules')}
+            className="route-butter rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
+          >
+            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
+            <span className="material-symbols-rounded text-[30px] mb-5 block">confirmation_number</span>
+            <h3 className="text-lg sm:text-xl font-black">첫 직관 치트키</h3>
+            <p className="text-xs sm:text-sm mt-1.5 opacity-80">자리·취소표·다이소템·당근모임</p>
+          </button>
+
+          <button
+            onClick={() => onJumpTab('players')}
+            className="route-lavender rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
+          >
+            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
+            <span className="material-symbols-rounded text-[30px] mb-5 block">style</span>
+            <h3 className="text-lg sm:text-xl font-black">선수 3D 카드</h3>
+            <p className="text-xs sm:text-sm mt-1.5 opacity-80">2026 로스터 가챠 & 배틀</p>
+          </button>
+
+          <button
+            onClick={() => onJumpTab('lore')}
+            className="route-mint rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
+          >
+            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
+            <span className="material-symbols-rounded text-[30px] mb-5 block">menu_book</span>
+            <h3 className="text-lg sm:text-xl font-black">곰들의 족보</h3>
+            <p className="text-xs sm:text-sm mt-1.5 opacity-80">1982 OB부터 2026 스토브리그</p>
+          </button>
+
+          <button
+            onClick={() => onJumpTab('test')}
+            className="route-blush rounded-[20px] p-5 sm:p-6 text-left relative hover:-translate-y-1 transition cursor-pointer"
+          >
+            <span className="absolute top-3.5 right-4 text-xl font-bold">↗</span>
+            <span className="material-symbols-rounded text-[30px] mb-5 block">auto_awesome</span>
+            <h3 className="text-lg sm:text-xl font-black">내 팬 보직은?</h3>
+            <p className="text-xs sm:text-sm mt-1.5 opacity-80">4:5 입단 티켓 PNG 발급</p>
+          </button>
+        </div>
+      </div>
+
+      {/* 5. Transparent Daily Trend Brief (Facts vs Fan Wish separated) */}
+      <DailyTrendBrief />
+
+      {/* 5.5 Daily 1-Question Doosan Quiz */}
+      <DailyDoosanQuiz onGainXp={onGainXp} onShowToast={onShowToast} />
 
       {/* 6. On-demand 3D Batting Game (Zero initial mobile clutter!) */}
       <div className="space-y-3">
